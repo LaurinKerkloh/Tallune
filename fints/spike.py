@@ -29,6 +29,9 @@ class SpikeClient(FinTS3PinTanClient):
     def __init__(self, *args, **kwargs):
         self.error_codes = []
         super().__init__(*args, **kwargs)
+        # The server drops idle keep-alive connections while the script waits
+        # for input, and the next request then fails on the dead socket.
+        self.connection.session.headers["Connection"] = "close"
 
     # Overridden instead of add_response_callback, which skips the responses
     # to dialog initialisation, where the TAN and PIN codes show up.
