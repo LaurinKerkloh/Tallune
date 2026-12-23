@@ -1,0 +1,18 @@
+# bindev, binsetup and wt config, see https://github.com/LaurinKerkloh/devtools/blob/main/docs/config-design.md
+# SQLite lives in storage/, which wt copies from main, so every checkout has its own databases and no services
+
+ports:
+  web: {}
+
+# Same as bin/dev and Procfile.dev, without foreman. bindev gives css no stdin, and without [always] the tailwind
+# watcher exits when stdin closes
+processes:
+  web: RUBY_DEBUG_OPEN=true RUBY_DEBUG_LAZY=true bin/rails server --port {port.web}
+  css: bin/rails "tailwindcss:watch[always]"
+
+# Nothing to share with a shell: PORT only matters to the server
+env_files: []
+
+hooks:
+  before_start:
+    - bin/rails db:prepare
