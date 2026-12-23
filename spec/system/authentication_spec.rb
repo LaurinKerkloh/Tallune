@@ -14,6 +14,7 @@ RSpec.describe "Authentication" do
   it "resets the password by email", :aggregate_failures do
     visit new_session_path
     click_link "Forgot password?"
+    expect(page).to have_text("Forgot your password?")
     fill_in "Email address", with: users.user.email_address
     click_button "Email reset instructions"
     expect(page).to have_text("Password reset instructions sent")
