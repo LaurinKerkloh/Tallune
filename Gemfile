@@ -19,7 +19,7 @@ gem "tailwindcss-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
-gem "phlex-rails"
+gem "phlex-rails", "~> 2.4"
 
 gem "csv"
 
@@ -70,6 +70,7 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+  # Unreleased fix for Chrome 158+ rejecting the "*" origin on reset (teamcapybara/capybara#2868); back to a release once one ships.
+  gem "capybara", github: "teamcapybara/capybara", ref: "0a1a87bb"
   gem "selenium-webdriver"
 end

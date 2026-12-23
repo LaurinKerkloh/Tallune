@@ -4,7 +4,7 @@ Personal finance app: import bank CSV exports (DKB for now), categorise transact
 
 ## Stack
 
-- Ruby 3.4.9, Rails 8.1, SQLite
+- Ruby 3.4.13, Rails 8.1, SQLite
 - Hotwire (Turbo + Stimulus), importmap, Tailwind
 - Phlex for views and components, Oaken for fixtures and seeds
 - RSpec with Capybara and Selenium (headless Chrome) for tests
