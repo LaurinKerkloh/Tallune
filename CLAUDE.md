@@ -25,7 +25,7 @@ Personal finance app: import bank CSV exports (DKB for now), categorise transact
 - Issues live in `LaurinKerkloh/Tallune`, grouped by milestones per phase.
 - Labels: `needs-plan` → `planned`, plus `feature` / `infra` / `workflow`.
 - Flow: `/create-issue` → `/plan-issue` → `/implement-issue` → user merges → `/cleanup`
-- Each implementation runs in its own worktree, created with `EnterWorktree`.
+- Each implementation runs in its own worktree, created with devtools' `wt new -i <n>` (`~/code/Tallune/<worktree>`); `bindev` runs a checkout's server. Config in `.devtools/devtools.yml`.
 
 ## Rules
 
