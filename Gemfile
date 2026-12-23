@@ -74,3 +74,5 @@ group :test do
   gem "capybara", github: "teamcapybara/capybara", ref: "0a1a87bb"
   gem "selenium-webdriver"
 end
+
+gem "lucide-rails", "~> 0.7.4"
