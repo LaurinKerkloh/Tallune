@@ -10,6 +10,9 @@ processes:
   web: RUBY_DEBUG_OPEN=true RUBY_DEBUG_LAZY=true bin/rails server --port {port.web}
   css: bin/rails "tailwindcss:watch[always]"
 
+env:
+  HOST: "{host}"
+
 # Nothing to share with a shell: PORT only matters to the server
 env_files: []
 
