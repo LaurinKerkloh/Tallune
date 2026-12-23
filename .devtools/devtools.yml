@@ -4,10 +4,11 @@
 ports:
   web: {}
 
-# Same as bin/dev and Procfile.dev, without foreman
+# Same as bin/dev and Procfile.dev, without foreman. bindev gives css no stdin, and without [always] the tailwind
+# watcher exits when stdin closes
 processes:
   web: RUBY_DEBUG_OPEN=true RUBY_DEBUG_LAZY=true bin/rails server --port {port.web}
-  css: bin/rails tailwindcss:watch
+  css: bin/rails "tailwindcss:watch[always]"
 
 # Nothing to share with a shell: PORT only matters to the server
 env_files: []
