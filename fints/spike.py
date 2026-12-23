@@ -21,12 +21,31 @@ URL = "https://fints.dkb.de/fints"
 POLL_SECONDS = 2
 
 
+class SpikeStop(FinTSError):
+    pass
+
+
 class SpikeClient(FinTS3PinTanClient):
+    def __init__(self, *args, **kwargs):
+        self.error_codes = []
+        super().__init__(*args, **kwargs)
+
     # Overridden instead of add_response_callback, which skips the responses
     # to dialog initialisation, where the TAN and PIN codes show up.
     def _process_response(self, dialog, segment, response):
         print(f"  bank: {response.code} {response.text}")
+        if response.code.startswith("9"):
+            self.error_codes.append(response.code)
         super()._process_response(dialog, segment, response)
+
+    def send_tan(self, challenge, tan):
+        # python-fints passes a rejected or expired approval (9xxx) on as if
+        # it were the result, so without this it would count as approved.
+        self.error_codes = []
+        response = super().send_tan(challenge, tan)
+        if self.error_codes:
+            raise SpikeStop(f"TAN rejected or expired, bank codes {self.error_codes}")
+        return response
 
 
 def section(title):
@@ -72,6 +91,10 @@ def choose_tan_medium(client):
     if not required:
         return
     media = (client.get_tan_media() or (None, []))[1]
+    if client.init_tan_response:
+        # get_tan_media opens its own dialog, whose init can ask for approval.
+        print("The media request asked for an app approval, ignore that one.")
+        client.init_tan_response = None
     for i, m in enumerate(media):
         print(f"{i}: {m.tan_medium_name} (class {m.tan_medium_class}, status {m.status})")
     if not media:
@@ -92,6 +115,7 @@ def wait_for_tan(client, response, label):
     first_wait = max(POLL_SECONDS, getattr(mechanism, "wait_before_first_poll", None) or 0)
     next_wait = max(POLL_SECONDS, getattr(mechanism, "wait_before_next_poll", None) or 0)
     manual = getattr(mechanism, "automated_polling_allowed", None) is False
+    max_polls = getattr(mechanism, "decoupled_max_poll_number", None)
     print(f"  decoupled: {response.decoupled}, challenge: {response.challenge}")
     started = time.monotonic()
     polls = 0
@@ -99,6 +123,8 @@ def wait_for_tan(client, response, label):
         if not response.decoupled:
             response = client.send_tan(response, input("TAN: ").strip())
             continue
+        if max_polls and polls >= max_polls:
+            raise SpikeStop(f"Not approved within the bank's limit of {max_polls} polls")
         if manual:
             input("  Automated polling not allowed: approve in the app, then press Enter.")
         else:

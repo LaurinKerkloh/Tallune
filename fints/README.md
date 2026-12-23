@@ -26,4 +26,4 @@ Every bank response code is printed as `bank: <code> <text>`. On any error the s
 
 ## Privacy
 
-The script writes nothing to disk and never prints amounts, names, IBANs of counterparties or reference texts. It prints field names, counts, booking dates, bank transaction codes and statuses. IBANs of your own accounts only appear in the account list for selection. Don't paste them into issues.
+The script writes nothing to disk and never prints amounts, names, IBANs of counterparties or reference texts. It prints field names, counts, booking dates, bank transaction codes and statuses. IBANs of your own accounts and the names of your TAN media only appear in the lists to choose from. Don't paste them into issues.
