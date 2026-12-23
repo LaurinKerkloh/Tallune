@@ -29,9 +29,6 @@ class SpikeClient(FinTS3PinTanClient):
     def __init__(self, *args, **kwargs):
         self.error_codes = []
         super().__init__(*args, **kwargs)
-        # The server drops idle keep-alive connections while the script waits
-        # for input, and the next request then fails on the dead socket.
-        self.connection.session.headers["Connection"] = "close"
 
     # Overridden instead of add_response_callback, which skips the responses
     # to dialog initialisation, where the TAN and PIN codes show up.
@@ -55,8 +52,12 @@ def section(title):
     print(f"\n=== {title} ===")
 
 
-def ask_yes(question):
-    return input(f"{question} [y/N] ").strip().lower() == "y"
+def ask(client, prompt):
+    answer = input(prompt).strip()
+    # The server drops idle keep-alive connections while the script waits
+    # for input, and the next request would fail on the dead socket.
+    client.connection.session.close()
+    return answer
 
 
 def build_client(login, pin, data=None):
@@ -81,7 +82,7 @@ def choose_tan_mechanism(client):
                 f"manual confirmation {m.manual_confirmation_allowed}"
             )
     print(f"preselected by the library: {client.get_current_tan_mechanism()}")
-    choice = input("Mechanism number (Enter keeps the preselection): ").strip()
+    choice = ask(client, "Mechanism number (Enter keeps the preselection): ")
     if choice:
         client.set_tan_mechanism(mechanisms[int(choice)].security_function)
     print(f"using {client.get_current_tan_mechanism()}")
@@ -104,7 +105,7 @@ def choose_tan_medium(client):
         # As python-fints does when the bank lists no media during a pending init TAN.
         client.selected_tan_medium = ""
         return
-    choice = input("Medium number: ").strip() if len(media) > 1 else "0"
+    choice = ask(client, "Medium number: ") if len(media) > 1 else "0"
     client.set_tan_medium(media[int(choice)])
 
 
@@ -124,12 +125,12 @@ def wait_for_tan(client, response, label):
     polls = 0
     while isinstance(response, NeedTANResponse):
         if not response.decoupled:
-            response = client.send_tan(response, input("TAN: ").strip())
+            response = client.send_tan(response, ask(client, "TAN: "))
             continue
         if max_polls and polls >= max_polls:
             raise SpikeStop(f"Not approved within the bank's limit of {max_polls} polls")
         if manual:
-            input("  Automated polling not allowed: approve in the app, then press Enter.")
+            ask(client, "  Automated polling not allowed: approve in the app, then press Enter.")
         else:
             time.sleep(next_wait if polls else first_wait)
         polls += 1
@@ -153,7 +154,7 @@ def pick_account(client):
     print(f"UPD accounts without IBAN (not in the list above): {len(without_iban)}")
     for a in without_iban:
         print(f"  type: {a.get('type')}, product: {a.get('product_name')}")
-    return accounts[int(input("Account number: ").strip())]
+    return accounts[int(ask(client, "Account number: "))]
 
 
 def print_bpd(client):
@@ -298,7 +299,7 @@ def main():
     with client:
         init_tan = client.init_tan_response
         pending_approval = isinstance(init_tan, NeedTANResponse) and init_tan.decoupled
-        if pending_approval and ask_yes("Test pause/resume while the approval is pending?"):
+        if pending_approval and input("Test pause/resume while the approval is pending? [y/N] ").strip().lower() == "y":
             dialog_data = client.pause_dialog()
         else:
             run_session(client, init_tan)
