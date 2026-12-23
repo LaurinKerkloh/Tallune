@@ -7,13 +7,13 @@ names or reference texts, and writes nothing to disk.
 import os
 import sys
 import time
+import traceback
 from collections import Counter
 from datetime import date, timedelta
 from getpass import getpass
 
 from fints.client import FinTS3PinTanClient, NeedTANResponse
 from fints.exceptions import FinTSError
-from fints.utils import minimal_interactive_cli_bootstrap
 from lxml import etree
 
 BLZ = "12030000"
@@ -45,10 +45,6 @@ def build_client(login, pin, data=None):
     )
 
 
-def current_mechanism(client):
-    return client.get_tan_mechanisms()[client.get_current_tan_mechanism()]
-
-
 def choose_tan_mechanism(client):
     section("TAN mechanisms")
     client.fetch_tan_mechanisms()
@@ -66,47 +62,65 @@ def choose_tan_mechanism(client):
     choice = input("Mechanism number (Enter keeps the preselection): ").strip()
     if choice:
         client.set_tan_mechanism(mechanisms[int(choice)].security_function)
-    # Only asks for the TAN medium now, since a mechanism is already set.
-    minimal_interactive_cli_bootstrap(client)
-    print(f"using {client.get_current_tan_mechanism()}, medium set: {client.selected_tan_medium is not None}")
+    print(f"using {client.get_current_tan_mechanism()}")
+    choose_tan_medium(client)
+
+
+def choose_tan_medium(client):
+    required = client.is_tan_media_required()
+    print(f"TAN medium required: {required}")
+    if not required:
+        return
+    media = (client.get_tan_media() or (None, []))[1]
+    for i, m in enumerate(media):
+        print(f"{i}: {m.tan_medium_name} (class {m.tan_medium_class}, status {m.status})")
+    if not media:
+        # As python-fints does when the bank lists no media during a pending init TAN.
+        client.selected_tan_medium = ""
+        return
+    choice = input("Medium number: ").strip() if len(media) > 1 else "0"
+    client.set_tan_medium(media[int(choice)])
 
 
 def wait_for_tan(client, response, label):
     """Resolves TAN challenges until the real result arrives."""
     print(f"{label}: TAN requested: {isinstance(response, NeedTANResponse)}")
+    if not isinstance(response, NeedTANResponse):
+        return response
+
+    mechanism = client.get_tan_mechanisms()[client.get_current_tan_mechanism()]
+    first_wait = max(POLL_SECONDS, getattr(mechanism, "wait_before_first_poll", None) or 0)
+    next_wait = max(POLL_SECONDS, getattr(mechanism, "wait_before_next_poll", None) or 0)
+    manual = getattr(mechanism, "automated_polling_allowed", None) is False
+    print(f"  decoupled: {response.decoupled}, challenge: {response.challenge}")
+    started = time.monotonic()
+    polls = 0
     while isinstance(response, NeedTANResponse):
-        print(f"  decoupled: {response.decoupled}, challenge: {response.challenge}")
         if not response.decoupled:
             response = client.send_tan(response, input("TAN: ").strip())
             continue
-
-        mechanism = current_mechanism(client)
-        interval = max(POLL_SECONDS, getattr(mechanism, "wait_before_next_poll", None) or 0)
-        manual = getattr(mechanism, "automated_polling_allowed", None) is False
-        started = time.monotonic()
-        polls = 0
-        while isinstance(response, NeedTANResponse):
-            if manual:
-                input("  Automated polling not allowed: approve in the app, then press Enter.")
-            else:
-                time.sleep(interval)
-            polls += 1
-            response = client.send_tan(response, "")
-            print(f"  poll {polls} after {time.monotonic() - started:.0f}s: approved: {not isinstance(response, NeedTANResponse)}")
+        if manual:
+            input("  Automated polling not allowed: approve in the app, then press Enter.")
+        else:
+            time.sleep(next_wait if polls else first_wait)
+        polls += 1
+        response = client.send_tan(response, "")
+        print(f"  poll {polls} after {time.monotonic() - started:.0f}s: approved: {not isinstance(response, NeedTANResponse)}")
     return response
 
 
 def pick_account(client):
     section("Accounts")
     accounts = wait_for_tan(client, client.get_sepa_accounts(), "get_sepa_accounts")
-    details = {a.get("iban"): a for a in client.get_information()["accounts"]}
+    upd_accounts = client.get_information()["accounts"]
+    details = {a.get("iban"): a for a in upd_accounts}
     for i, a in enumerate(accounts):
         d = details.get(a.iban, {})
         print(
             f"{i}: {a.iban} bic: {bool(a.bic)}, account number: {bool(a.accountnumber)}, "
             f"subaccount: {bool(a.subaccount)}, type: {d.get('type')}, product: {d.get('product_name')}"
         )
-    without_iban = [a for a in client.get_information()["accounts"] if not a.get("iban")]
+    without_iban = [a for a in upd_accounts if not a.get("iban")]
     print(f"UPD accounts without IBAN (not in the list above): {len(without_iban)}")
     for a in without_iban:
         print(f"  type: {a.get('type')}, product: {a.get('product_name')}")
@@ -146,7 +160,8 @@ def leaf_paths(element, prefix=""):
     for child in element:
         if not isinstance(child.tag, str):
             continue
-        path = f"{prefix}/{etree.QName(child).localname}" if prefix else etree.QName(child).localname
+        name = etree.QName(child).localname
+        path = f"{prefix}/{name}" if prefix else name
         if len(child):
             yield from leaf_paths(child, path)
         elif (child.text or "").strip():
@@ -157,8 +172,6 @@ def camt_entries(streams):
     versions = set()
     entries = []
     for xml in streams:
-        if not xml:
-            continue
         root = etree.fromstring(xml)
         versions.add(etree.QName(root).namespace)
         entries.extend(root.iter("{*}Ntry"))
@@ -170,27 +183,30 @@ def local_text(entry, path):
     return found.text.strip() if found is not None and found.text else None
 
 
+ISO_CODE_PATHS = ("BkTxCd/Domn/Cd", "BkTxCd/Domn/Fmly/Cd", "BkTxCd/Domn/Fmly/SubFmlyCd")
+
+
+def iso_code(entry):
+    return "/".join(filter(None, (local_text(entry, p) for p in ISO_CODE_PATHS)))
+
+
 def print_camt(client, account, days):
     section(f"CAMT (HKCAZ), last {days} days")
-    start = date.today() - timedelta(days=days)
-    result = wait_for_tan(client, client.get_transactions_xml(account, start, date.today()), "get_transactions_xml")
-    booked_streams, pending_streams = result
-    for kind, streams in (("booked", booked_streams), ("pending", pending_streams)):
+    today = date.today()
+    result = wait_for_tan(
+        client, client.get_transactions_xml(account, today - timedelta(days=days), today), "get_transactions_xml"
+    )
+    for kind, streams in zip(("booked", "pending"), result):
+        streams = [s for s in streams if s]
         versions, entries = camt_entries(streams)
-        print(f"{kind}: {len(entries)} entries in {len([s for s in streams if s])} documents, versions: {sorted(versions)}")
+        print(f"{kind}: {len(entries)} entries in {len(streams)} documents, versions: {sorted(versions)}")
         if not entries:
             continue
         booking_dates = [d for e in entries if (d := local_text(e, "BookgDt/Dt") or local_text(e, "BookgDt/DtTm"))]
         if booking_dates:
             print(f"  earliest booking date: {min(booking_dates)}")
         print(f"  statuses: {dict(Counter(local_text(e, 'Sts/Cd') or local_text(e, 'Sts') for e in entries))}")
-        codes = Counter(
-            (
-                "/".join(filter(None, (local_text(e, p) for p in ("BkTxCd/Domn/Cd", "BkTxCd/Domn/Fmly/Cd", "BkTxCd/Domn/Fmly/SubFmlyCd")))),
-                local_text(e, "BkTxCd/Prtry/Cd"),
-            )
-            for e in entries
-        )
+        codes = Counter((iso_code(e), local_text(e, "BkTxCd/Prtry/Cd")) for e in entries)
         print("  bank transaction codes (ISO, proprietary):")
         for (iso, proprietary), n in codes.most_common():
             print(f"    {iso or '-'}, {proprietary or '-'}: {n}")
@@ -200,9 +216,11 @@ def print_camt(client, account, days):
 
 def print_mt940(client, account, days):
     section(f"MT940 (HKKAZ), last {days} days, including pending")
-    start = date.today() - timedelta(days=days)
+    today = date.today()
     transactions = wait_for_tan(
-        client, client.get_transactions(account, start, date.today(), include_pending=True), "get_transactions"
+        client,
+        client.get_transactions(account, today - timedelta(days=days), today, include_pending=True),
+        "get_transactions",
     )
     print(f"transactions: {len(transactions)}")
     if not transactions:
@@ -250,17 +268,16 @@ def main():
     dialog_data = None
     with client:
         init_tan = client.init_tan_response
-        if isinstance(init_tan, NeedTANResponse) and init_tan.decoupled and ask_yes(
-            "Test pause/resume while the approval is pending?"
-        ):
+        pending_approval = isinstance(init_tan, NeedTANResponse) and init_tan.decoupled
+        if pending_approval and ask_yes("Test pause/resume while the approval is pending?"):
             dialog_data = client.pause_dialog()
         else:
             run_session(client, init_tan)
 
     if dialog_data:
         section("Paused")
-        print("Dialog paused, client deconstructed. The approval can be given now or after resuming.")
         data = client.deconstruct(including_private=True)
+        print("Dialog paused, client deconstructed. The approval can be given now or after resuming.")
         input("Press Enter to resume in a new client.")
         client = build_client(login, pin, data)
         with client.resume_dialog(dialog_data):
@@ -274,9 +291,11 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        # The login is never retried: repeated wrong attempts can lock the PIN.
-        # Only exception types are printed, since some messages embed the raw
-        # bank message, which can contain account data. Bank codes are above.
+        # Messages of non-FinTS errors are left out, since some embed the raw
+        # bank message (e.g. the parser's "Unparsed data"), which can contain
+        # account data. Frame locations are safe and enough to debug the script.
+        for frame in traceback.extract_tb(error.__traceback__):
+            print(f"  at {frame.filename}:{frame.lineno} in {frame.name}")
         chain = []
         while error:
             chain.append(type(error).__name__ + (f": {error}" if isinstance(error, FinTSError) else ""))

@@ -15,8 +15,8 @@ It asks for the DKB login and the PIN (hidden), then for the TAN mechanism, the 
 
 ## What it does
 
-1. Lists the TAN mechanisms (decoupled ones with their polling parameters) and sets the chosen one.
-2. Opens a dialog. If a TAN is needed, polls every 2 s (or the bank's interval, if longer) and prints how long the approval took. Optionally pauses the dialog, rebuilds the client from its deconstructed data and resumes it.
+1. Lists the TAN mechanisms (decoupled ones with their polling parameters) and the TAN media, and sets the chosen ones.
+2. Opens a dialog. If a TAN is needed, polls every 2 s (or the bank's wait times, if longer) and prints how long the approval took. Optionally pauses the dialog, rebuilds the client from its deconstructed data and resumes it.
 3. Prints the relevant bank parameters: supported statement versions, camt formats, storage duration, which business transactions need a TAN.
 4. Lists the SEPA accounts to pick one, plus the accounts the bank lists without an IBAN.
 5. Fetches the balance, CAMT transactions for 90 and 365 days and MT940 transactions for 90 days, each with a "field: filled n of m" table.
