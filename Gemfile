@@ -19,7 +19,7 @@ gem "tailwindcss-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
-gem "phlex-rails", "~> 2.4"
+gem "phlex-rails", "~> 3.0"
 
 gem "csv"
 
