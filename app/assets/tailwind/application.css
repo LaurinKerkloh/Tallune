@@ -131,3 +131,12 @@
     color: --theme(--color-text);
   }
 }
+
+/* In debug mode, Herb's dev tools set outline: none inline on the element inside each of their spans. */
+[data-herb-debug-inserted] > :focus-visible {
+  outline: 2px solid --theme(--color-primary) !important;
+
+  &:is(a, button) {
+    outline-offset: 2px !important;
+  }
+}
