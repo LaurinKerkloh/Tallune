@@ -43,3 +43,5 @@
 !/spec/fixtures/files/**/*.CSV
 
 /.claude/worktrees/
+
+/node_modules

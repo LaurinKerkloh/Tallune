@@ -1,0 +1,10 @@
+version: 0.12.0
+framework: actionview
+files:
+  exclude: ["public/**/*", "node_modules/**/*"]
+linter:
+  enabled: true
+  failLevel: warning
+formatter:
+  enabled: true
+  maxLineLength: 120
