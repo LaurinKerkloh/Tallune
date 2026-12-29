@@ -1,5 +1,6 @@
 class Transaction < ApplicationRecord
   include Paginatable
+  include Periodic
 
   belongs_to :account
   belongs_to :counterparty, optional: true

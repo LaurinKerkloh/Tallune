@@ -1,0 +1,41 @@
+<%# locals: (filter:) %>
+<%= ui_form_with(
+  model: filter,
+  scope: "",
+  url: transactions_path,
+  method: :get,
+  data: {
+    controller: "auto-submit date-range",
+    turbo_frame: "transactions_list",
+    action: "change->auto-submit#submit formdata->auto-submit#dropBlank"
+  }
+) do |form| %>
+  <% filter.id_params.each do |name, ids| %>
+    <% ids.each do |id| %>
+      <%= form.hidden_field name, value: id, multiple: true, id: nil %>
+    <% end %>
+  <% end %>
+
+  <%= form.search_field :q, label: "Search", data: { action: "auto-submit#debounce" } %>
+
+  <%# Chrome fires change for every digit of the year, so dates wait like the search does. %>
+  <%= form.date_field(
+    :from,
+    label: "From",
+    max: filter.to,
+    data: { date_range_target: "from", action: "change->date-range#sync change->auto-submit#debounce:stop" }
+  ) %>
+
+  <%= form.date_field(
+    :to,
+    label: "To",
+    min: filter.from,
+    data: { date_range_target: "to", action: "change->date-range#sync change->auto-submit#debounce:stop" }
+  ) %>
+
+  <%= form.radio_group(
+    :direction,
+    [["All", ""], *Transaction::Filter::DIRECTIONS.map { [it.humanize, it] }],
+    label: "Direction"
+  ) %>
+<% end %>

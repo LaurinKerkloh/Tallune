@@ -1,0 +1,20 @@
+<%#
+  A page doesn't know whether the previous one ended in the same period, so each period gets both streams and
+  the page decides: the first only finds a list that is shown already, the second only adds one that isn't.
+%>
+
+<% @transactions_page.records.chunk(&:period).each do |period, transactions| %>
+  <%= turbo_stream.append "transactions_#{period.key}", partial: "transactions/transaction", collection: transactions %>
+
+  <%= turbo_stream.append_all(
+    "#transactions:not(:has(#transactions_#{period.key}))",
+    partial: "transactions/period",
+    locals: { period: period, transactions: transactions }
+  ) %>
+<% end %>
+
+<%= turbo_stream.replace(
+  "transactions_more",
+  partial: "transactions/more",
+  locals: { filter: @filter, transactions_page: @transactions_page }
+) %>

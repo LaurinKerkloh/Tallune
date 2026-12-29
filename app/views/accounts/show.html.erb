@@ -1,0 +1,14 @@
+<% content_for :title, @account.name %>
+
+<div class="grid w-full grid-cols-1 gap-10">
+  <h1 class="text-2xl font-bold"><%= @account.name %></h1>
+
+  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <dt class="text-muted">IBAN</dt>
+    <dd class="tabular-nums"><%= @account.formatted_iban %></dd>
+    <dt class="text-muted">Balance</dt>
+    <dd><%= render "balances/balance", balance: @account.latest_balance %></dd>
+  </dl>
+
+  <%= render "transactions/frame", src: transactions_path(**@filter.to_params) %>
+</div>

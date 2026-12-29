@@ -1,0 +1,6 @@
+<%# locals: (text:, path:, current:) %>
+<% if current %>
+  <%= link_to text, path, class: "rounded-md bg-surface px-3 py-2 font-semibold text-text", aria: { current: "page" } %>
+<% else %>
+  <%= link_to text, path, class: "rounded-md px-3 py-2 text-muted hover:bg-surface hover:text-text" %>
+<% end %>

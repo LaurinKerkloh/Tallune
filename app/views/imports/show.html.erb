@@ -1,0 +1,39 @@
+<% content_for :title, @import.filename %>
+
+<div class="grid w-full grid-cols-1 gap-10">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold break-all"><%= @import.filename %></h1>
+
+    <% if @import.latest? %>
+      <%= render Ui::ButtonComponent.new(
+        variant: :danger,
+        href: import_path(@import),
+        method: :delete,
+        form: { data: { turbo_confirm: "Delete this import and everything it added?" } }
+      ).with_content("Delete import") %>
+    <% end %>
+  </div>
+
+  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <dt class="text-muted">Imported</dt>
+    <dd><%= @import.created_at.to_fs(:de) %></dd>
+    <dt class="text-muted">Account</dt>
+
+    <dd>
+      <%= @import.account.name %>
+
+      <% if @import.created_account? %>
+        <span class="rounded-md border border-primary px-1.5 text-xs text-primary">new</span>
+      <% end %>
+    </dd>
+
+    <dt class="text-muted">New</dt>
+    <dd><%= @import.transactions.size %></dd>
+    <dt class="text-muted">Skipped</dt>
+    <dd><%= @import.skipped_count %></dd>
+    <dt class="text-muted">Balance</dt>
+    <dd><%= render "balances/balance", balance: @import.balances.first %></dd>
+  </dl>
+
+  <%= render "transactions/frame", src: transactions_path(**@filter.to_params) %>
+</div>

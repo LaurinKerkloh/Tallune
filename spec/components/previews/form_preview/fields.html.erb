@@ -1,0 +1,12 @@
+<%= ui_form_with url: "#" do |form| %>
+  <%= form.text_field :name, label: "Name" %>
+  <%= form.email_field :email, label: "Email address" %>
+  <%= form.password_field :password, label: "Password" %>
+  <%= form.number_field :amount, label: "Amount", step: 0.01 %>
+  <%= form.search_field :q, label: "Search" %>
+  <%= form.date_field :from, label: "From" %>
+  <%= form.select :kind, [["Income", "income"], ["Spending", "spending"]], label: "Kind" %>
+  <%= form.radio_group :direction, [["All", ""], ["Income", "income"], ["Spending", "spending"]], label: "Direction" %>
+  <%= form.file_field :file, label: "CSV file", accept: ".csv" %>
+  <%= form.submit "Save" %>
+<% end %>

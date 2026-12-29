@@ -1,0 +1,8 @@
+<% content_for :title, "Forgot password" %>
+
+<%= render Ui::PanelComponent.new(title: "Forgot your password?") do %>
+  <%= ui_form_with url: passwords_path do |form| %>
+    <%= form.email_field :email_address, label: "Email address", required: true, autofocus: true, autocomplete: "username" %>
+    <%= form.submit "Email reset instructions" %>
+  <% end %>
+<% end %>

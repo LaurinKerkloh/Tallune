@@ -1,0 +1,4 @@
+<%# Mimics the sidebar footer, with room above for the menu to open into. %>
+<%= tag.div class: "flex h-96 w-56 flex-col justify-end rounded-md bg-shell p-4 text-text", data: theme.data do %>
+  <div class="flex justify-end"><%= render "layouts/theme_menu", theme: theme %></div>
+<% end %>

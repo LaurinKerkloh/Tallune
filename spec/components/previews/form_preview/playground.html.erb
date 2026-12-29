@@ -1,0 +1,4 @@
+<%= ui_form_with model: user, url: "#" do |form| %>
+  <%= form.public_send(input, :email_address, label: label_text) %>
+  <%= form.submit "Save", variant: submit_variant %>
+<% end %>

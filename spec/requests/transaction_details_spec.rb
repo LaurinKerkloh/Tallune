@@ -26,6 +26,13 @@ RSpec.describe "Transaction details" do
     expect(fields).to eq(set_fields)
   end
 
+  it "leaves the page around the frame out for a frame request", :aggregate_failures do
+    get transaction_path(transaction), headers: {"Turbo-Frame" => "transaction_details"}
+
+    expect(frame).to have_css("h2", exact_text: "Muster Versicherung AG")
+    expect(response.body).to have_no_css("main")
+  end
+
   it "ends with the raw row in small text" do
     get transaction_path(transaction)
 

@@ -1,0 +1,14 @@
+<div>
+  <div class="group relative">
+    <%= content %>
+    <%= @form.label(@name, @label, for: @id, class: LABEL) %>
+  </div>
+
+  <% if errors.any? %>
+    <div id="<%= errors_id %>">
+      <% errors.each do |message| %>
+        <p class="mt-1 text-sm text-danger"><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+</div>
