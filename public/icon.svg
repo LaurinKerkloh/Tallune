@@ -1,3 +1,17 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- A favicon is its own document: it can't read the page's theme cookie, only the system scheme. -->
+  <style>
+    .base { fill: #eff1f5; }
+    .moon { fill: #8839ef; }
+    @media (prefers-color-scheme: dark) {
+      .base { fill: #1e1e2e; }
+      .moon { fill: #cba6f7; }
+    }
+  </style>
+  <mask id="crescent">
+    <rect width="512" height="512" fill="white"/>
+    <circle cx="330" cy="200" r="150" fill="black"/>
+  </mask>
+  <rect class="base" width="512" height="512" rx="112"/>
+  <circle class="moon" cx="256" cy="256" r="180" mask="url(#crescent)"/>
 </svg>
