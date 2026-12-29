@@ -52,10 +52,10 @@
     <h2 class="<%= heading %>">Buttons and links</h2>
 
     <div class="flex flex-wrap items-center gap-4">
-      <%= render Ui::ButtonComponent.new.with_content("New import") %>
-      <%= render Ui::ButtonComponent.new(variant: :secondary).with_content("Sign out") %>
-      <%= render Ui::ButtonComponent.new(variant: :danger).with_content("Delete import") %>
-      <%= render Ui::LinkComponent.new(href: "#").with_content("Clear filters") %>
+      <%= render Component::Button.new.with_content("New import") %>
+      <%= render Component::Button.new(variant: :secondary).with_content("Sign out") %>
+      <%= render Component::Button.new(variant: :danger).with_content("Delete import") %>
+      <%= render Component::Link.new(href: "#").with_content("Clear filters") %>
     </div>
   </div>
 
@@ -63,10 +63,10 @@
     <h2 class="<%= heading %>">Alerts</h2>
 
     <div class="grid grid-cols-1 gap-2">
-      <%= render Ui::AlertComponent.new(kind: :success).with_content("Imported 42 transactions.") %>
-      <%= render Ui::AlertComponent.new(kind: :info).with_content("Import started.") %>
-      <%= render Ui::AlertComponent.new(kind: :warning).with_content("12 transactions have no category.") %>
-      <%= render Ui::AlertComponent.new(kind: :error).with_content("The file is not a DKB export.") %>
+      <%= render Component::Alert.new(kind: :success).with_content("Imported 42 transactions.") %>
+      <%= render Component::Alert.new(kind: :info).with_content("Import started.") %>
+      <%= render Component::Alert.new(kind: :warning).with_content("12 transactions have no category.") %>
+      <%= render Component::Alert.new(kind: :error).with_content("The file is not a DKB export.") %>
     </div>
   </div>
 
@@ -74,9 +74,9 @@
     <div class="grid grid-cols-1 gap-4">
       <h2 class="<%= heading %>"><%= title %></h2>
 
-      <%= render Ui::ListComponent.new do %>
+      <%= render Component::List.new do %>
         <% transactions.each do |name, subtitle, value| %>
-          <%= render Ui::List::ItemComponent.new(href: href, aria: { current: ("true" if href && name == "REWE") }) do %>
+          <%= render Component::List::Item.new(href: href, aria: { current: ("true" if href && name == "REWE") }) do %>
             <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
               <div class="truncate font-medium"><%= name %></div>
               <div class="text-right"><%= amount(value) %></div>
@@ -91,7 +91,7 @@
   <div class="grid grid-cols-1 gap-4">
     <h2 class="<%= heading %>">Columns</h2>
 
-    <%= render Ui::ColumnsComponent.new do |columns| %>
+    <%= render Component::Columns.new do |columns| %>
       <% columns.with_main do %>
         <div class="rounded-lg bg-surface p-4 text-muted">Main column</div>
       <% end %>

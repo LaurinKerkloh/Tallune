@@ -1,6 +1,6 @@
 <% content_for :title, "New import" %>
 
-<%= render Ui::PanelComponent.new(title: "New import") do %>
+<%= render Component::Panel.new(title: "New import") do %>
   <%= ui_form_with model: @import, url: imports_path do |form| %>
     <%= form.file_field :file, label: "CSV file", accept: ".csv,text/csv", required: true %>
     <%= form.submit "Import" %>

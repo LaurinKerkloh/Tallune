@@ -1,5 +1,5 @@
 # Segmented buttons: the radios stay focusable but invisible, their labels show the state.
-class Ui::RadioGroupComponent < ViewComponent::Base
+class Component::RadioGroup < ViewComponent::Base
   def initialize(form:, name:, choices:, label:, **attributes)
     @form = form
     @name = name

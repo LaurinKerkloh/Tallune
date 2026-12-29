@@ -5,7 +5,7 @@
     <h1 class="text-2xl font-bold break-all"><%= @import.filename %></h1>
 
     <% if @import.latest? %>
-      <%= render Ui::ButtonComponent.new(
+      <%= render Component::Button.new(
         variant: :danger,
         href: import_path(@import),
         method: :delete,

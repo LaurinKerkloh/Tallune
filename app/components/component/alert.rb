@@ -1,4 +1,4 @@
-class Ui::AlertComponent < ViewComponent::Base
+class Component::Alert < ViewComponent::Base
   KINDS = {
     info: {role: "status", color: "bg-info/15 text-info", timeout: 5000},
     success: {role: "status", color: "bg-success/15 text-success", timeout: 5000},

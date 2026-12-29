@@ -1,4 +1,4 @@
-RSpec.describe Ui::FormBuilder do
+RSpec.describe Component::FormBuilder do
   # The block returns its fields as an array, as there is no template to collect them.
   def render_form(**options, &fields)
     render_in_view_context { ui_form_with(**options) { |form| safe_join(Array(fields.call(form))) } }

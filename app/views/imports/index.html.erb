@@ -3,19 +3,19 @@
 <div class="grid w-full grid-cols-1 gap-10">
   <h1 class="text-2xl font-bold">Imports</h1>
 
-  <%= render Ui::ColumnsComponent.new do |columns| %>
+  <%= render Component::Columns.new do |columns| %>
     <% columns.with_main do %>
       <% if @imports.empty? %>
         <p class="text-muted">No imports yet.</p>
       <% else %>
-        <%= render Ui::ListComponent.new do %>
+        <%= render Component::List.new do %>
           <%= render partial: "imports/import", collection: @imports %>
         <% end %>
       <% end %>
     <% end %>
 
     <% columns.with_aside do %>
-      <%= render Ui::ButtonComponent.new(href: new_import_path).with_content("New import") %>
+      <%= render Component::Button.new(href: new_import_path).with_content("New import") %>
     <% end %>
   <% end %>
 </div>

@@ -1,4 +1,4 @@
-RSpec.describe Ui::AlertComponent do
+RSpec.describe Component::Alert do
   it "renders info alerts by default" do
     expect(render_inline(described_class.new) { "Import started" }).to have_css("[role='status'].text-info", text: "Import started")
   end

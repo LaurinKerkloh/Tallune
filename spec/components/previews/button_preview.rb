@@ -1,27 +1,27 @@
 class ButtonPreview < ViewComponent::Preview
   def primary
-    render(Ui::ButtonComponent.new) { "Save" }
+    render(Component::Button.new) { "Save" }
   end
 
   def secondary
-    render(Ui::ButtonComponent.new(variant: :secondary)) { "Cancel" }
+    render(Component::Button.new(variant: :secondary)) { "Cancel" }
   end
 
   def danger
-    render(Ui::ButtonComponent.new(variant: :danger)) { "Delete" }
+    render(Component::Button.new(variant: :danger)) { "Delete" }
   end
 
   def as_link
-    render(Ui::ButtonComponent.new(variant: :secondary, href: "#")) { "New rule" }
+    render(Component::Button.new(variant: :secondary, href: "#")) { "New rule" }
   end
 
   def as_button_to
-    render(Ui::ButtonComponent.new(variant: :secondary, href: "#", method: :delete)) { "Sign out" }
+    render(Component::Button.new(variant: :secondary, href: "#", method: :delete)) { "Sign out" }
   end
 
   # @param variant select [primary, secondary, danger]
   # @param text text
   def playground(variant: :primary, text: "Button")
-    render(Ui::ButtonComponent.new(variant: variant.to_sym)) { text }
+    render(Component::Button.new(variant: variant.to_sym)) { text }
   end
 end

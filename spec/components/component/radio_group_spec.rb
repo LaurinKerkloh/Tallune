@@ -1,4 +1,4 @@
-RSpec.describe Ui::RadioGroupComponent do
+RSpec.describe Component::RadioGroup do
   def radio_group(direction: nil, **attributes)
     filter = Transaction::Filter.new(direction:)
     choices = [["All", ""], ["Income", "income"], ["Spending", "spending"]]

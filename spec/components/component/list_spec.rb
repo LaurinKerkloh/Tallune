@@ -1,4 +1,4 @@
-RSpec.describe Ui::ListComponent do
+RSpec.describe Component::List do
   it "renders its items in a list with the given attributes" do
     rendered = render_inline(described_class.new(id: "people", class: "mt-4")) { "<li>REWE</li>".html_safe }
 

@@ -1,4 +1,4 @@
-class Ui::FormBuilder < ActionView::Helpers::FormBuilder
+class Component::FormBuilder < ActionView::Helpers::FormBuilder
   INPUTS = %i[text_field email_field password_field number_field search_field date_field file_field].freeze
   # base-select lets the native picker be styled; browsers without it keep their own dropdown.
   # Chrome opens the picker on the side with more room; position-try-order normal opens it below unless it doesn't fit.
@@ -23,17 +23,17 @@ class Ui::FormBuilder < ActionView::Helpers::FormBuilder
   end
 
   def radio_group(name, choices, label:, **attributes)
-    @template.render(Ui::RadioGroupComponent.new(form: self, name:, choices:, label:, **attributes))
+    @template.render(Component::RadioGroup.new(form: self, name:, choices:, label:, **attributes))
   end
 
   def submit(text, variant: :primary, **attributes)
     classes = @template.class_names("justify-self-start", attributes[:class])
-    @template.render(Ui::ButtonComponent.new(variant:, type: :submit, **attributes, class: classes)) { text }
+    @template.render(Component::Button.new(variant:, type: :submit, **attributes, class: classes)) { text }
   end
 
   private
 
   def field(name, label, **attributes)
-    @template.render(Ui::FieldComponent.new(form: self, name:, label:, **attributes)) { |field| yield field.input_attributes }
+    @template.render(Component::Field.new(form: self, name:, label:, **attributes)) { |field| yield field.input_attributes }
   end
 end

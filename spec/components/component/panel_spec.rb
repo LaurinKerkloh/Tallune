@@ -1,4 +1,4 @@
-RSpec.describe Ui::PanelComponent do
+RSpec.describe Component::Panel do
   it "renders the title as a heading and the content below it", :aggregate_failures do
     rendered = render_inline(described_class.new(title: "Sign in")) { "Form" }
 

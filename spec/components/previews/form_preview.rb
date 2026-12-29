@@ -15,7 +15,7 @@ class FormPreview < ViewComponent::Preview
   # @param error text
   # @param submit_variant select [primary, secondary, danger]
   def playground(input: :text_field, label: "Email address", error: "", submit_variant: :primary)
-    input = Ui::FormBuilder::INPUTS.find { it.to_s == input.to_s } || :text_field
+    input = Component::FormBuilder::INPUTS.find { it.to_s == input.to_s } || :text_field
     user = User.new
     user.errors.add(:email_address, error) if error.present?
 

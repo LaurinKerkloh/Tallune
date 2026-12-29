@@ -1,5 +1,5 @@
 <%# locals: (account:) %>
-<%= render Ui::List::ItemComponent.new(href: account_path(account)) do %>
+<%= render Component::List::Item.new(href: account_path(account)) do %>
   <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
     <div class="truncate font-medium"><%= account.name %></div>
     <div class="text-right"><%= render "balances/balance", balance: account.latest_balance %></div>

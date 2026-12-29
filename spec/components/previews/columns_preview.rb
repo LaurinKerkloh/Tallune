@@ -1,6 +1,6 @@
 class ColumnsPreview < ViewComponent::Preview
   def default
-    render(Ui::ColumnsComponent.new) do |columns|
+    render(Component::Columns.new) do |columns|
       columns.with_main { "Main column" }
       columns.with_aside { "Aside" }
     end

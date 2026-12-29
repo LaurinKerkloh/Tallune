@@ -4,7 +4,7 @@
   <h1 class="text-2xl font-bold">Transactions</h1>
 
   <%= render layout: "transactions/frame" do %>
-    <%= render Ui::ColumnsComponent.new do |columns| %>
+    <%= render Component::Columns.new do |columns| %>
       <% columns.with_main do %>
         <%= turbo_frame_tag "transactions_list", class: "block" do %>
           <%#
@@ -13,7 +13,7 @@
           %>
 
           <% if @filter.any? %>
-            <%= render Ui::LinkComponent.new(
+            <%= render Component::Link.new(
               href: transactions_path(**@filter.id_params),
               class: "text-sm",
               data: { turbo_frame: "transactions_frame" }

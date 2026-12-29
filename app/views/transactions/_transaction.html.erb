@@ -1,5 +1,5 @@
 <%# locals: (transaction:) %>
-<%= render Ui::List::ItemComponent.new(
+<%= render Component::List::Item.new(
   href: transaction_path(transaction),
   data: { turbo_frame: "transaction_details", action: "transaction-details#select" }
 ) do %>

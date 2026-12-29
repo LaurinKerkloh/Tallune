@@ -1,4 +1,4 @@
-RSpec.describe Ui::FieldComponent do
+RSpec.describe Component::Field do
   let(:user) do
     User.new.tap do |user|
       user.errors.add(:email_address, :blank)

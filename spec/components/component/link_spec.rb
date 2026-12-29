@@ -1,4 +1,4 @@
-RSpec.describe Ui::LinkComponent do
+RSpec.describe Component::Link do
   it "renders a primary link with extra attributes" do
     rendered = render_inline(described_class.new(href: "/passwords/new", data: {turbo_frame: "_top"})) { "Forgot password?" }
 

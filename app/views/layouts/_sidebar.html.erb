@@ -7,7 +7,7 @@
   </nav>
 
   <div class="flex items-center justify-between">
-    <%= render Ui::ButtonComponent.new(variant: :secondary, href: session_path, method: :delete) do %>
+    <%= render Component::Button.new(variant: :secondary, href: session_path, method: :delete) do %>
       Sign out
     <% end %>
 

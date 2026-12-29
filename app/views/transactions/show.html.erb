@@ -29,7 +29,7 @@
       "Customer reference" => @transaction.customer_reference,
       "Added" => @transaction.created_at.to_fs(:de),
       "Import" => import && render(
-        Ui::LinkComponent.new(href: import_path(import), data: { turbo_frame: "_top" }).with_content(import.filename)
+        Component::Link.new(href: import_path(import), data: { turbo_frame: "_top" }).with_content(import.filename)
       )
     }.compact_blank.each do |name, value| %>
       <dt class="text-muted"><%= name %></dt>

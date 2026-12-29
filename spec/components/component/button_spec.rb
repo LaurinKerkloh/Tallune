@@ -1,4 +1,4 @@
-RSpec.describe Ui::ButtonComponent do
+RSpec.describe Component::Button do
   it "renders a primary button of type button by default" do
     rendered = render_inline(described_class.new) { "Save" }
 

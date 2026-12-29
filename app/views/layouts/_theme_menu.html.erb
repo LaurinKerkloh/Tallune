@@ -1,5 +1,5 @@
 <%# locals: (theme:) %>
-<%= render Ui::ButtonComponent.new(
+<%= render Component::Button.new(
   variant: :icon,
   icon: "palette",
   popovertarget: "theme-menu",
@@ -24,7 +24,7 @@
       <% { Theme::SYSTEM => "System", **Theme::FLAVOURS }.each do |value, text| %>
         <% current = value == (theme.flavour || Theme::SYSTEM) %>
 
-        <%= render Ui::ButtonComponent.new(
+        <%= render Component::Button.new(
           variant: :ghost,
           type: :submit,
           name: "flavour",
@@ -43,7 +43,7 @@
 
       <div class="flex flex-wrap gap-1 px-1">
         <% Theme::ACCENTS.each do |accent| %>
-          <%= render Ui::ButtonComponent.new(
+          <%= render Component::Button.new(
             variant: :ghost,
             type: :submit,
             name: "accent",

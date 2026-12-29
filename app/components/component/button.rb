@@ -1,4 +1,4 @@
-class Ui::ButtonComponent < ViewComponent::Base
+class Component::Button < ViewComponent::Base
   BASE = "inline-flex cursor-pointer items-center text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
   PILL = "justify-center rounded-md px-3.5 py-2 font-medium"
 

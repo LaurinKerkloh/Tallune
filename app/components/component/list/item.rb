@@ -1,4 +1,4 @@
-class Ui::List::ItemComponent < ViewComponent::Base
+class Component::List::Item < ViewComponent::Base
   PADDING = "px-4 py-3"
   LINK = "block hover:bg-border/40 aria-[current=true]:bg-border/40"
 

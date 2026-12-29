@@ -1,13 +1,13 @@
 <% content_for :title, "Sign in" %>
 
-<%= render Ui::PanelComponent.new(title: "Sign in") do %>
+<%= render Component::Panel.new(title: "Sign in") do %>
   <%= ui_form_with url: session_path do |form| %>
     <%= form.email_field :email_address, label: "Email address", required: true, autofocus: true, autocomplete: "username" %>
     <%= form.password_field :password, label: "Password", required: true, autocomplete: "current-password", maxlength: 72 %>
 
     <div class="flex items-center gap-4">
       <%= form.submit "Sign in" %>
-      <%= render Ui::LinkComponent.new(href: new_password_path, class: "text-sm").with_content("Forgot password?") %>
+      <%= render Component::Link.new(href: new_password_path, class: "text-sm").with_content("Forgot password?") %>
     </div>
   <% end %>
 <% end %>

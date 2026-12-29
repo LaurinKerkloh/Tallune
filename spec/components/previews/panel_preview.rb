@@ -1,5 +1,5 @@
 class PanelPreview < ViewComponent::Preview
   def default
-    render(Ui::PanelComponent.new(title: "Sign in")) { "Content" }
+    render(Component::Panel.new(title: "Sign in")) { "Content" }
   end
 end

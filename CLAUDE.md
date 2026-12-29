@@ -42,12 +42,12 @@ Personal finance app: import bank CSV exports (DKB for now), categorise transact
 - Controllers stay minimal: read params, call one model method, then render or redirect on its result (e.g. `persisted?`). Parsing, rescuing domain errors and turning them into `errors`, and multi-step logic belong in the model (see `Import.from_file`).
 - Errors are added and raised as i18n keys (`errors.add(:file, :nothing_new, filename:)`, `raise InvalidFile.new(:unknown_status, ...)`), with the English text in `config/locales/en.yml`, so model code doesn't carry full sentences. Notices and other UI text can stay plain strings for now.
 - Views are ERB. Controllers assign instance variables and render implicitly; partials declare strict locals and don't read instance variables.
-- Generic UI is a ViewComponent under `Ui` in `app/components/ui`, with its template beside it. App-specific pieces are partials, small inline ones (`amount`, `icon`) are helpers.
+- Generic UI is a ViewComponent under `Component` in `app/components/component`, named without a suffix (`Component::Alert`), with its template beside it. App-specific pieces are partials, small inline ones (`amount`, `icon`) are helpers.
 - Components merge only `class` with their own and pass other attributes through.
 - Pages set their title with `content_for :title`.
 - DOM and frame ids are plain strings in the templates.
 - Space ERB outputs with `gap`, not `space-*`, and don't use `peer-*` across them: Herb's debug mode wraps outputs in spans in development.
 - Tailwind as plain class strings.
-- Build forms with `ui_form_with`, which uses `Ui::FormBuilder`, and buttons, links and alerts from `Ui::ButtonComponent`, `LinkComponent` and `AlertComponent`. Previews live in `spec/components/previews`, with an ERB file beside them when they need more than one component, and are served by Lookbook at `/lookbook`.
+- Build forms with `ui_form_with`, which uses `Component::FormBuilder`, and buttons, links and alerts from `Component::Button`, `Component::Link` and `Component::Alert`. Previews live in `spec/components/previews`, with an ERB file beside them when they need more than one component, and are served by Lookbook at `/lookbook`.
 - Colours only through the theme tokens in `app/assets/tailwind/application.css` (`bg-primary`, `text-muted`, …), never raw palette classes.
 - Seeds live in `db/seeds` (Oaken); env-specific ones go in `db/seeds/development` and `db/seeds/test`. Only the identifiers listed in `db/seeds.rb` (`Oaken.seed :accounts, ...`) are loaded, plus `setup`. Specs use the same seeds.

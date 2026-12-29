@@ -1,4 +1,4 @@
-class Ui::LinkComponent < ViewComponent::Base
+class Component::Link < ViewComponent::Base
   # The template's final newline would show as a space after a link inside a sentence.
   strip_trailing_whitespace
 

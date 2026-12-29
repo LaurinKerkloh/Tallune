@@ -1,4 +1,4 @@
-RSpec.describe Ui::List::ItemComponent do
+RSpec.describe Component::List::Item do
   it "pads whatever content it is given" do
     expect(render_inline(described_class.new) { "REWE" }).to have_css("li > div.px-4.py-3", exact_text: "REWE")
   end

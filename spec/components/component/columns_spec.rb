@@ -1,4 +1,4 @@
-RSpec.describe Ui::ColumnsComponent do
+RSpec.describe Component::Columns do
   context "with both columns" do
     let(:rendered) do
       render_inline(described_class.new) do |columns|
