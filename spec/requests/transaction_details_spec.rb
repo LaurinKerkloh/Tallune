@@ -33,6 +33,12 @@ RSpec.describe "Transaction details" do
     expect(response.body).to have_no_css("main")
   end
 
+  it "keeps caches from serving a frame response as the page" do
+    get transaction_path(transaction), headers: {"Turbo-Frame" => "transaction_details"}
+
+    expect(response.headers["Vary"].split(", ")).to include("Turbo-Frame", "Accept")
+  end
+
   it "ends with the raw row in small text" do
     get transaction_path(transaction)
 
