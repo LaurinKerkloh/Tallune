@@ -1,11 +1,11 @@
-class LinkPreview < Lookbook::Preview
+class LinkPreview < ViewComponent::Preview
   def default
-    render Components::Link.new(href: "#") { "Forgot password?" }
+    render(Component::Link.new(href: "#")) { "Forgot password?" }
   end
 
   # @param text text
   # @param href text
   def playground(text: "Link", href: "#")
-    render Components::Link.new(href:) { text }
+    render(Component::Link.new(href:)) { text }
   end
 end

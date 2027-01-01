@@ -1,0 +1,8 @@
+{
+  "name": "tallune",
+  "private": true,
+  "devDependencies": {
+    "@herb-tools/formatter": "0.12.0",
+    "@herb-tools/linter": "0.12.0"
+  }
+}

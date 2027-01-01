@@ -1,0 +1,5 @@
+<%= ui_form_with model: user, url: "#" do |form| %>
+  <%= form.email_field :email_address, label: "Email address" %>
+  <%= form.password_field :password, label: "Password" %>
+  <%= form.submit "Save" %>
+<% end %>

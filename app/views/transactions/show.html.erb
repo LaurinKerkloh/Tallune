@@ -1,0 +1,41 @@
+<% content_for :title, @transaction.counterparty&.name || @transaction.reference %>
+<% import = @transaction.import %>
+
+<%# Loaded into the slide-over of a transaction list. Opened directly, it shows the details as a page of their own. %>
+<%= turbo_frame_tag "transaction_details" do %>
+  <div class="mb-6 flex items-start justify-between gap-4">
+    <h2 class="text-xl font-bold break-words"><%= content_for(:title) %></h2>
+
+    <button
+      type="button"
+      aria-label="Close"
+      class="-mt-1 cursor-pointer px-2 text-3xl leading-none text-muted hover:text-text"
+      data-action="transaction-details#close"
+    >
+      ×
+    </button>
+  </div>
+
+  <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+    <% {
+      "Booked on" => @transaction.booked_on.to_fs(:de),
+      "Value date" => @transaction.value_on.to_fs(:de),
+      "Amount" => amount(@transaction.amount),
+      "Counterparty" => @transaction.counterparty&.name,
+      "Counterparty IBAN" => @transaction.counterparty&.formatted_iban,
+      "Reference" => @transaction.reference,
+      "Creditor ID" => @transaction.creditor_id,
+      "Mandate reference" => @transaction.mandate_reference,
+      "Customer reference" => @transaction.customer_reference,
+      "Added" => @transaction.created_at.to_fs(:de),
+      "Import" => import && render(
+        Component::Link.new(href: import_path(import), data: { turbo_frame: "_top" }).with_content(import.filename)
+      )
+    }.compact_blank.each do |name, value| %>
+      <dt class="text-muted"><%= name %></dt>
+      <dd class="break-words"><%= value %></dd>
+    <% end %>
+  </dl>
+
+  <p class="mt-6 break-all font-mono text-xs text-muted"><%= @transaction.raw_row %></p>
+<% end %>

@@ -1,0 +1,14 @@
+<%# locals: (src: nil) %>
+<%# The transactions with their filters, as other pages embed them by src. %>
+<%= turbo_frame_tag(
+  "transactions_frame",
+  src: src,
+  class: "block",
+  data: {
+    controller: "frame-url",
+    action: "turbo:frame-load->frame-url#sync",
+    frame_url_params_value: Transaction::Filter::SEARCH_PARAMS
+  }
+) do %>
+  <%= yield %>
+<% end %>

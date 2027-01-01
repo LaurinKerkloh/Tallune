@@ -27,14 +27,14 @@ module Tallune
     # Lets the import file field show the parser's full-sentence errors without the attribute name in front.
     config.active_model.i18n_customize_full_message = true
 
-    # Components::Field marks invalid fields itself; the default wrapper div would split the input from its floating label.
+    # Component::Field marks invalid fields itself; the default wrapper div would split the input from its floating label.
     config.action_view.field_error_proc = proc { |html_tag, _instance| html_tag }
 
     # Lookbook is only bundled in development and test.
     if defined?(Lookbook)
-      config.lookbook.preview_paths = [Rails.root.join("spec/components/previews")]
-      # Rails calls the layout proc with arguments, which a lambda rejects
-      config.lookbook.preview_layout = proc { Components::PreviewLayout }
+      # ViewComponent looks up the previews' templates here; Lookbook takes the path over from it.
+      config.view_component.previews.paths << Rails.root.join("spec/components/previews").to_s
+      config.lookbook.preview_layout = "preview"
       config.lookbook.lazy_load_previews_and_pages = true
     end
   end

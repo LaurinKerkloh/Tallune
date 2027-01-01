@@ -1,0 +1,40 @@
+<% content_for :title, "Transactions" %>
+
+<div class="grid w-full grid-cols-1 gap-10">
+  <h1 class="text-2xl font-bold">Transactions</h1>
+
+  <%= render layout: "transactions/frame" do %>
+    <%= render Component::Columns.new do |columns| %>
+      <% columns.with_main do %>
+        <%= turbo_frame_tag "transactions_list", class: "block" do %>
+          <%#
+            Inside the list frame, so it shows up and goes away as the filters change. It reloads the outer
+            frame to reset the form too.
+          %>
+
+          <% if @filter.any? %>
+            <%= render Component::Link.new(
+              href: transactions_path(**@filter.id_params),
+              class: "text-sm",
+              data: { turbo_frame: "transactions_frame" }
+            ).with_content("Clear filters") %>
+          <% end %>
+
+          <% if @transactions_page.records.any? %>
+            <%= render "transactions/list", transactions: @transactions_page.records do %>
+              <%= render "transactions/more", filter: @filter, transactions_page: @transactions_page %>
+            <% end %>
+          <% elsif @filter.any? %>
+            <p class="text-muted">No transactions match these filters.</p>
+          <% else %>
+            <p class="text-muted">No transactions yet.</p>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% columns.with_aside do %>
+        <%= render "transactions/filters", filter: @filter %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

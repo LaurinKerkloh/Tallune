@@ -1,0 +1,10 @@
+<%# locals: (classes: nil) %>
+<% if flash_alerts.any? %>
+  <div class="<%= class_names("grid grid-cols-1 gap-2", classes) %>">
+    <% flash_alerts.each do |kind, message| %>
+      <%= render Component::Alert.new(kind: kind) do %>
+        <%= message %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

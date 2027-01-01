@@ -1,0 +1,124 @@
+<% heading = "text-sm font-medium uppercase tracking-wide text-muted" %>
+
+<div class="mx-auto grid max-w-6xl grid-cols-1 gap-12">
+  <div class="grid grid-cols-1 gap-4">
+    <h2 class="<%= heading %>">Colours</h2>
+
+    <%# One block per flavour, each in its own palette. %>
+    <div class="grid grid-cols-2 gap-4">
+      <% Theme::FLAVOURS.each do |flavour, title| %>
+        <div class="space-y-3 rounded-lg bg-background p-4 text-text" data-flavour="<%= flavour %>">
+          <h3 class="font-medium"><%= title %></h3>
+
+          <div class="grid grid-cols-7 gap-3">
+            <% swatches.each do |name, color| %>
+              <div class="space-y-1">
+                <div class="<%= class_names("h-10 rounded-md border border-border", color) %>"></div>
+                <p class="truncate text-xs text-muted"><%= name %></p>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="grid grid-cols-7 gap-3">
+            <% Theme::ACCENTS.each do |accent| %>
+              <div class="space-y-1" data-accent="<%= accent %>">
+                <div class="h-10 rounded-md border border-border bg-primary"></div>
+                <p class="truncate text-xs text-muted"><%= accent %></p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4">
+    <h2 class="<%= heading %>">Typography</h2>
+
+    <div class="space-y-2">
+      <h1 class="text-2xl font-bold">Girokonto</h1>
+
+      <p>Regular text for summaries and values.</p>
+      <p class="text-sm text-muted">Muted text for secondary information, like dates and references.</p>
+
+      <p>
+        <%= amount(BigDecimal("1932.91")) %> · <%= amount(BigDecimal("-42.1")) %> ·
+        <%= render "balances/balance", balance: balance %>
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4">
+    <h2 class="<%= heading %>">Buttons and links</h2>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <%= render Component::Button.new.with_content("New import") %>
+      <%= render Component::Button.new(variant: :secondary).with_content("Sign out") %>
+      <%= render Component::Button.new(variant: :danger).with_content("Delete import") %>
+      <%= render Component::Link.new(href: "#").with_content("Clear filters") %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4">
+    <h2 class="<%= heading %>">Alerts</h2>
+
+    <div class="grid grid-cols-1 gap-2">
+      <%= render Component::Alert.new(kind: :success).with_content("Imported 42 transactions.") %>
+      <%= render Component::Alert.new(kind: :info).with_content("Import started.") %>
+      <%= render Component::Alert.new(kind: :warning).with_content("12 transactions have no category.") %>
+      <%= render Component::Alert.new(kind: :error).with_content("The file is not a DKB export.") %>
+    </div>
+  </div>
+
+  <% { "List" => nil, "Linked list, one item selected" => "#" }.each do |title, href| %>
+    <div class="grid grid-cols-1 gap-4">
+      <h2 class="<%= heading %>"><%= title %></h2>
+
+      <%= render Component::List.new do %>
+        <% transactions.each do |name, subtitle, value| %>
+          <%= render Component::List::Item.new(href: href, aria: { current: ("true" if href && name == "REWE") }) do %>
+            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
+              <div class="truncate font-medium"><%= name %></div>
+              <div class="text-right"><%= amount(value) %></div>
+              <div class="truncate text-sm text-muted"><%= subtitle %></div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 gap-4">
+    <h2 class="<%= heading %>">Columns</h2>
+
+    <%= render Component::Columns.new do |columns| %>
+      <% columns.with_main do %>
+        <div class="rounded-lg bg-surface p-4 text-muted">Main column</div>
+      <% end %>
+
+      <% columns.with_aside do %>
+        <div class="rounded-lg bg-surface p-4 text-muted">Aside</div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4">
+    <h2 class="<%= heading %>">Form</h2>
+
+    <div class="grid grid-cols-2 gap-8">
+      <%= ui_form_with model: filter, scope: "", url: "#", method: :get do |form| %>
+        <%= form.search_field :q, label: "Search" %>
+        <%= form.date_field :from, label: "From" %>
+        <%= form.select :kind, [["Income", "income"], ["Spending", "spending"]], label: "Kind" %>
+        <%= form.radio_group :direction, [["All", ""], ["Income", "income"], ["Spending", "spending"]], label: "Direction" %>
+      <% end %>
+
+      <%= ui_form_with model: user, url: "#" do |form| %>
+        <%= form.email_field :email_address, label: "Email address" %>
+        <%= form.password_field :password, label: "Password" %>
+        <%= form.file_field :file, label: "CSV file", accept: ".csv" %>
+        <%= form.submit "Save" %>
+      <% end %>
+    </div>
+  </div>
+</div>

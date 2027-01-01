@@ -1,0 +1,7 @@
+<li>
+  <% if @href %>
+    <%= link_to(content, @href, **@attributes) %>
+  <% else %>
+    <%= tag.div(content, **@attributes) %>
+  <% end %>
+</li>

@@ -1,0 +1,7 @@
+<% if @href.nil? %>
+  <%= tag.button(icon_and_text, type: @type, **@attributes) %>
+<% elsif get? %>
+  <%= link_to(icon_and_text, @href, **@attributes) %>
+<% else %>
+  <%= button_to(icon_and_text, @href, method: @method, **@attributes) %>
+<% end %>

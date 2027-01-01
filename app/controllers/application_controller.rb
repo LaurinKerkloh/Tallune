@@ -7,5 +7,7 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  layout false
+  # Frame requests get a minimal layout, and the filters put a frame's URL into the address bar. Without this, going
+  # back could show the cached frame response as the page.
+  before_action { response.headers["Vary"] = "Turbo-Frame" }
 end

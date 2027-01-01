@@ -1,0 +1,5 @@
+<%= render Component::List.new do %>
+  <% %w[Girokonto Tagesgeld].each do |name| %>
+    <%= render Component::List::Item.new(href: "#").with_content(name) %>
+  <% end %>
+<% end %>

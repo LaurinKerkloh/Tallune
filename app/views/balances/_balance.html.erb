@@ -1,0 +1,6 @@
+<%# locals: (balance:) %>
+<% if balance %>
+  <%= amount(balance.amount) %> on <%= balance.recorded_on.to_fs(:de) %>
+<% else %>
+  <span class="text-muted">None</span>
+<% end %>

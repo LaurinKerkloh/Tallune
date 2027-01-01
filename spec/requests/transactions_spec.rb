@@ -176,7 +176,7 @@ RSpec.describe "Transactions" do
         get transactions_path(account_ids: [girokonto.id], page: 2, format: :turbo_stream)
 
         expect(response.body).to have_css("turbo-stream[action='replace'][target='transactions_more'] template", visible: :all)
-          .and include(transactions_path(account_ids: [girokonto.id], page: 3, format: :turbo_stream))
+          .and include(ERB::Util.h(transactions_path(account_ids: [girokonto.id], page: 3, format: :turbo_stream)))
       end
 
       it "replaces the sentinel with the end of the list on the last page", :aggregate_failures do

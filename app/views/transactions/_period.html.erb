@@ -1,0 +1,8 @@
+<%# locals: (period:, transactions:) %>
+<section class="grid grid-cols-1 gap-2">
+  <h2 class="px-1 text-sm font-medium text-muted"><%= period.label %></h2>
+
+  <%= render Component::List.new(id: "transactions_#{period.key}") do %>
+    <%= render partial: "transactions/transaction", collection: transactions %>
+  <% end %>
+</section>

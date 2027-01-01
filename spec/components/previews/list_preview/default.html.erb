@@ -1,0 +1,5 @@
+<%= render Component::List.new do %>
+  <% %w[REWE Lidl Stadtwerke].each do |name| %>
+    <%= render Component::List::Item.new.with_content(name) %>
+  <% end %>
+<% end %>

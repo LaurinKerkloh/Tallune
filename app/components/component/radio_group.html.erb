@@ -1,0 +1,17 @@
+<fieldset>
+  <legend class="block text-sm font-medium"><%= @label %></legend>
+
+  <div class="mt-1 inline-flex divide-x divide-border overflow-hidden rounded-md border border-border">
+    <% @choices.each do |text, value| %>
+      <label
+        class="
+          cursor-pointer px-3 py-2 text-sm hover:bg-surface has-checked:bg-primary has-checked:text-background
+          has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-primary
+        "
+      >
+        <%= @form.radio_button(@name, value, **@attributes) %>
+        <%= text %>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

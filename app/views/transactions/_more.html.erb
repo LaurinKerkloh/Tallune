@@ -1,0 +1,16 @@
+<%# locals: (filter:, transactions_page:) %>
+<%#
+  Loads the next page once it scrolls into view. After the last page it marks the end, unless the whole list
+  fit into one page.
+%>
+
+<% if transactions_page.more? %>
+  <div
+    id="transactions_more"
+    class="h-px"
+    data-controller="infinite-scroll"
+    data-infinite-scroll-url-value="<%= transactions_path(**filter.to_params, page: transactions_page.next_number, format: :turbo_stream) %>"
+  ></div>
+<% elsif transactions_page.number > 1 %>
+  <p class="py-4 text-center text-sm text-muted">No more transactions.</p>
+<% end %>

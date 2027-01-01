@@ -6,9 +6,9 @@ Personal finance app: import bank CSV exports (DKB for now), categorise transact
 
 - Ruby 3.4.13, Rails 8.1, SQLite
 - Hotwire (Turbo + Stimulus), importmap, Tailwind
-- Phlex for views and components, Oaken for fixtures and seeds
+- ERB views compiled by ReActionView (Herb), ViewComponent for generic UI, Oaken for fixtures and seeds
 - RSpec with Capybara and Selenium (headless Chrome) for tests
-- Standard for linting, run through RuboCop
+- Standard for linting Ruby, run through RuboCop; Herb for linting and formatting templates (npm packages, needs Node in development and CI only)
 - Solid Queue, Solid Cache, Solid Cable
 - Kamal for deployment
 
@@ -18,6 +18,8 @@ Personal finance app: import bank CSV exports (DKB for now), categorise transact
 - `bin/dev` – run the app with the Tailwind watcher
 - `bundle exec rspec [path:line]` – run specs
 - `bin/rubocop [-a]` – lint with Standard (and autocorrect)
+- `bundle exec herb lint app spec` – lint the templates; fix offences instead of disabling rules
+- `bundle exec herb format [--check] app spec` – format the templates (or only check)
 - `bin/ci` – full local CI, steps in `config/ci.rb`
 
 ## Workflow
@@ -39,9 +41,13 @@ Personal finance app: import bank CSV exports (DKB for now), categorise transact
 - Comments only for the non-obvious why, never restating the code. This includes config files.
 - Controllers stay minimal: read params, call one model method, then render or redirect on its result (e.g. `persisted?`). Parsing, rescuing domain errors and turning them into `errors`, and multi-step logic belong in the model (see `Import.from_file`).
 - Errors are added and raised as i18n keys (`errors.add(:file, :nothing_new, filename:)`, `raise InvalidFile.new(:unknown_status, ...)`), with the English text in `config/locales/en.yml`, so model code doesn't carry full sentences. Notices and other UI text can stay plain strings for now.
-- Views and components are Phlex only: pages are `Views::*` in `app/views`, components are `Components::*` in `app/components`. ERB only for mailer layouts and templates (Phlex has no plain-text counterpart for mail parts), and PWA templates.
-- Pages set their title with `page_title`; `Views::Base` wraps every page in `Components::Layout`.
+- Views are ERB. Controllers assign instance variables and render implicitly; partials declare strict locals and don't read instance variables.
+- Generic UI is a ViewComponent under `Component` in `app/components/component`, named without a suffix (`Component::Alert`), with its template beside it. App-specific pieces are partials, small inline ones (`amount`, `icon`) are helpers.
+- Components merge only `class` with their own and pass other attributes through.
+- Pages set their title with `content_for :title`.
+- DOM and frame ids are plain strings in the templates.
+- Space ERB outputs with `gap`, not `space-*`, and don't use `peer-*` across them: Herb's debug mode wraps outputs in spans in development.
 - Tailwind as plain class strings.
-- Build forms, buttons, links and alerts from `Components::Form`, `Button`, `Link` and `Alert`. Previews live in `spec/components/previews` and are served by Lookbook at `/lookbook`.
+- Build forms with `ui_form_with`, which uses `Component::FormBuilder`, and buttons, links and alerts from `Component::Button`, `Component::Link` and `Component::Alert`. Previews live in `spec/components/previews`, with an ERB file beside them when they need more than one component, and are served by Lookbook at `/lookbook`.
 - Colours only through the theme tokens in `app/assets/tailwind/application.css` (`bg-primary`, `text-muted`, …), never raw palette classes.
 - Seeds live in `db/seeds` (Oaken); env-specific ones go in `db/seeds/development` and `db/seeds/test`. Only the identifiers listed in `db/seeds.rb` (`Oaken.seed :accounts, ...`) are loaded, plus `setup`. Specs use the same seeds.

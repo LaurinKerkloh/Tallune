@@ -1,8 +1,8 @@
-class ColumnsPreview < Lookbook::Preview
+class ColumnsPreview < ViewComponent::Preview
   def default
-    render Components::Columns.new do |columns|
-      columns.main { "Main column" }
-      columns.aside { "Aside" }
+    render(Component::Columns.new) do |columns|
+      columns.with_main { "Main column" }
+      columns.with_aside { "Aside" }
     end
   end
 end

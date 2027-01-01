@@ -11,8 +11,8 @@ RSpec.describe "Alerts" do
   end
 
   it "dismisses a success alert after its timeout", :aggregate_failures do
-    success = Components::Alert::KINDS[:success].merge(timeout: 500)
-    stub_const("Components::Alert::KINDS", Components::Alert::KINDS.merge(success:))
+    success = Component::Alert::KINDS[:success].merge(timeout: 500)
+    stub_const("Component::Alert::KINDS", Component::Alert::KINDS.merge(success:))
     visit new_password_path
     fill_in "Email address", with: users.user.email_address
     click_button "Email reset instructions"

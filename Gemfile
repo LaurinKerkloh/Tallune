@@ -19,7 +19,10 @@ gem "tailwindcss-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
-gem "phlex-rails", "~> 2.4"
+# HTML-aware ERB engine and its Rails integration [https://herb-tools.dev]
+gem "herb", "~> 0.12.0"
+gem "reactionview", "~> 0.6.3"
+gem "view_component", "~> 4.25"
 
 gem "csv"
 

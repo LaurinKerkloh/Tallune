@@ -3,15 +3,18 @@
 
 ports:
   web: {}
+  herb: {}
 
-# Same as bin/dev and Procfile.dev, without foreman. bindev gives css no stdin, and without [always] the tailwind
-# watcher exits when stdin closes
+# Same as bin/dev and Procfile.dev, without foreman and with Herb's dev server, which reloads templates in the browser.
+# bindev gives css no stdin, and without [always] the tailwind watcher exits when stdin closes
 processes:
   web: RUBY_DEBUG_OPEN=true RUBY_DEBUG_LAZY=true bin/rails server --port {port.web}
   css: bin/rails "tailwindcss:watch[always]"
+  herb: bundle exec herb dev --port {port.herb}
 
 env:
   HOST: "{host}"
+  HERB_DEV_PORT: "{port.herb}"
 
 # Nothing to share with a shell: PORT only matters to the server
 env_files: []
